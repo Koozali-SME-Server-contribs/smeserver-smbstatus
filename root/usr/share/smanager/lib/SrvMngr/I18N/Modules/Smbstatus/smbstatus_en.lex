@@ -6,3 +6,7 @@
 'smbst_SMBStatus_usage' => 'SMB usage from the Samba project smbstatus programme:',
 'smbst_refresh' => 'Refresh',
 
+
+# --- keys below auto-added by lex-to-po.pl: found via l()/maketext() in
+# controller/templates but missing from this file. Please verify wording. ---
+'SMB Status' => 'SMB Status',  # AUTO-ADDED, needs review -- found at smbstatus.html.ep:22, smbstatus.html.ep:4

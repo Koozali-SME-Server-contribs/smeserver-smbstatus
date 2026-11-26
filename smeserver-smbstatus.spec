@@ -2,7 +2,7 @@ Summary: SME server smbstatus
 %define name smeserver-smbstatus
 Name: %{name}
 %define version 1.3
-%define release 5
+%define release 6
 Version: %{version}
 Release: %{release}%{?dist}
 #Copyright: Freely distributable
@@ -13,12 +13,18 @@ License: GNU GPL version 2
 Packager: Michel Van hees <michel@vanhees.cc>
 BuildRoot: /var/tmp/e-smith-buildroot
 BuildRequires: smeserver-devtools
+BuildRequires: gettext
+
 BuildArchitectures: noarch
+
 Requires: smeserver-release >= 11
 Requires: perl-JSON-MaybeXS
 AutoReqProv: no
 
 %changelog
+* Thu Nov 26 2026 Brian Read <brianr@koozali.org> 1.3-6.sme
+- Add in po files [SME: 13867]
+
 * Tue Jul 14 2026 Zsolt Vasarhelyi <zsoltv@koozali.org> 1.3-5.sme
 - remove SM1 panel link
 
@@ -37,7 +43,7 @@ AutoReqProv: no
 * Thu Nov 06 2025 Brian Read <brianr@koozali.org> 1.2-6.sme
 - Make sure rpm has .el8.sme in name [SME: 13275]
 
-* Sun Sep 08 2024 fix-e-smith-pkg.sh by Trevor Batley <trevor@batley.id.au> 1.2-5.sme
+* Sun Sep 08 2024 Add in po files-e-smith-pkg.sh by Trevor Batley <trevor@batley.id.au> 1.2-5.sme
 - Fix e-smith references in smeserver-smbstatus [SME: 12732]
 
 * Sat Sep 07 2024 cvs2git.sh aka Brian Read <brianr@koozali.org> 1.2-4.sme
@@ -76,7 +82,7 @@ AutoReqProv: no
 - adaptation to new build protocol
  
 * Mon Jan 07 2008 Michel Van hees <michel@vanhees.cc>
-- Thanks to Sylvain Gomez for his fix with french traduction
+- Thanks to Sylvain Gomez for his Add in po files with french traduction
 
 * Tue Mar 21 2006 Michel Van hees <michel@vanhees.cc>
   Mon Mar 21 2006 --> Mon Mar 20 2006 or Tue Mar 21 2006 or Mon Mar 27 2006 or ....
@@ -90,6 +96,25 @@ Display samba status in server-manager
 
 %build
 perl createlinks
+# And compile the po files for easy interpretation by I18N in server manager
+for potfile in root/usr/share/smanager/lib/SrvMngr/I18N/po/*/*.pot;
+do
+    #echo "potfile:"$potfile
+    moddir=$(dirname "$potfile")
+    module=$(basename "$potfile" .pot)
+	moduleLC=$(echo "$module" | tr 'A-Z' 'a-z')
+    #echo "moddir:"$moddir" module:"$module" moduleLC:"$moduleLC
+    for pofile in $moddir/*.po; do
+        [ -e "$pofile" ] || continue
+        echo "pofile:"${pofile}
+        lang=$(basename "$pofile" .po)
+        #echo "lang:"$lang
+        install -d "${moddir}/${lang}/LC_MESSAGES"
+        #mkdir -p "${moddir}/${lang}/LC_MESSAGES"
+        msgfmt --check -o "${moddir}/${lang}/LC_MESSAGES/${moduleLC}.mo" "$pofile"
+        echo "module:"$(find "${moddir}/${lang}" -name '*.mo')
+    done
+done
 
 %install
 rm -rf $RPM_BUILD_ROOT
